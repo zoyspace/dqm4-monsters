@@ -326,9 +326,10 @@ a.ingredient:hover { background: #ece2f7; }
   --slime-size: 48px;
   --slime-frame-count: 16;
   --slime-hop-duration: 650ms;
-  --slime-hop-count: 6;
+  --slime-hop-count: 2;
+  --slime-x: 0px;
   position: fixed;
-  right: 0;
+  left: 0;
   bottom: max(10px, env(safe-area-inset-bottom));
   z-index: 3;
   width: var(--slime-size);
@@ -339,6 +340,7 @@ a.ingredient:hover { background: #ece2f7; }
   overflow: hidden;
   pointer-events: none;
   visibility: hidden;
+  transform: translateX(var(--slime-x));
 }
 .scroll-slime::before {
   content: "";
@@ -347,9 +349,8 @@ a.ingredient:hover { background: #ece2f7; }
   height: 100%;
   background: url('./assets/slime-hop.webp') 0 0 / 100% 100% no-repeat;
 }
+.scroll-slime.is-visible { visibility: visible; pointer-events: auto; }
 .scroll-slime.is-hopping {
-  visibility: visible;
-  pointer-events: auto;
   animation: scroll-slime-cross calc(var(--slime-hop-duration) * var(--slime-hop-count)) linear;
 }
 .scroll-slime.is-hopping::before {
@@ -357,8 +358,8 @@ a.ingredient:hover { background: #ece2f7; }
 }
 
 @keyframes scroll-slime-cross {
-  from { transform: translateX(var(--slime-size)); }
-  to { transform: translateX(-100vw); }
+  from { transform: translateX(var(--slime-from-x)); }
+  to { transform: translateX(var(--slime-x)); }
 }
 @keyframes scroll-slime-frames {
   to { transform: translateX(-100%); }

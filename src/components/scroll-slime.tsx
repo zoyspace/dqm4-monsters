@@ -32,16 +32,47 @@ export function ScrollSlime() {
       }
     }
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+    let position: number | undefined
+    let direction = -1
+    let lastScrollAt = -Infinity
     const stop = () => element.classList.remove('is-hopping')
+    const hide = () => {
+      stop()
+      element.classList.remove('is-visible')
+    }
+    const rightEdge = () => Math.max(0, document.documentElement.clientWidth - element.offsetWidth - 12)
     const hop = () => {
-      if (!dismissed && !reducedMotion.matches && !element.classList.contains('is-hopping')) {
-        element.classList.add('is-hopping')
+      const now = performance.now()
+      const freshScroll = now - lastScrollAt > 180
+      lastScrollAt = now
+      if (!freshScroll || dismissed || reducedMotion.matches || element.classList.contains('is-hopping')) return
+
+      const right = rightEdge()
+      const left = Math.min(12, right)
+      if (right === left) return
+      const start = Math.max(left, Math.min(position ?? right, right))
+      let room = direction < 0 ? start - left : right - start
+      if (room === 0) {
+        direction *= -1
+        room = direction < 0 ? start - left : right - start
       }
+      position = start + direction * room * (.45 + Math.random() * .5)
+      direction *= -1
+      element.style.setProperty('--slime-from-x', `${start}px`)
+      element.style.setProperty('--slime-x', `${position}px`)
+      element.classList.add('is-visible', 'is-hopping')
+    }
+
+    const resize = () => {
+      if (position === undefined) return
+      stop()
+      position = Math.min(position, rightEdge())
+      element.style.setProperty('--slime-x', `${position}px`)
     }
 
     const dismiss = () => {
       dismissed = true
-      stop()
+      hide()
       try {
         window.sessionStorage.setItem(dismissalKey, '1')
       } catch {
@@ -52,7 +83,7 @@ export function ScrollSlime() {
     const restore = (event: PageTransitionEvent) => {
       if (!event.persisted) return
       readDismissal()
-      if (dismissed) stop()
+      if (dismissed) hide()
     }
 
     const finish = (event: AnimationEvent) => {
@@ -61,15 +92,17 @@ export function ScrollSlime() {
 
     window.addEventListener('scroll', hop, { passive: true })
     window.addEventListener('pageshow', restore)
+    window.addEventListener('resize', resize)
     element.addEventListener('animationend', finish)
     element.addEventListener('click', dismiss)
-    reducedMotion.addEventListener('change', stop)
+    reducedMotion.addEventListener('change', hide)
     return () => {
       window.removeEventListener('scroll', hop)
       window.removeEventListener('pageshow', restore)
+      window.removeEventListener('resize', resize)
       element.removeEventListener('animationend', finish)
       element.removeEventListener('click', dismiss)
-      reducedMotion.removeEventListener('change', stop)
+      reducedMotion.removeEventListener('change', hide)
     }
   }, [])
 
