@@ -33,11 +33,23 @@ export interface Monster {
   slug: string
 }
 
+export interface Encounter {
+  id: number
+  time: 'day' | 'night'
+  environment: string
+  boss: boolean
+  main: boolean
+  x: number
+  y: number
+  chance: number
+  slot: number
+}
+
 export interface Profile {
   stats: number[]
   traits: { name: string; id: number; size: number; level: number }[]
   talents: { name: string; id: number; primary: boolean }[]
-  locations: { name: string; id: number; boss: boolean }[]
+  locations: { name: string; id: number; boss: boolean; encounters: Encounter[] }[]
   drops: { name: string; id: number; rate: number | null; rare: boolean }[]
   resistances: { name: string; value: number }[]
 }

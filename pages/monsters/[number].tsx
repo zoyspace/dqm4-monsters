@@ -79,9 +79,17 @@ export default function MonsterDetail(props: InferProps<typeof loader>) {
     <section id="locations" className="detail-section panel detail-block">
       <h2><MapPin size={21} /> 出現場所・ドロップ</h2>
       <h3>出現場所</h3>
-      {profile?.locations.length ? <ul className="data-list">{profile.locations.map(({ id, name, boss }) =>
-        <li key={id}><a href={`/reference/locations?id=${id}`}>{name}</a>{boss && <span className="pill pill-amber">ボス</span>}</li>,
-      )}</ul> : <p>出現場所の登録データはありません。</p>}
+      {profile?.locations.length ? <ul className="data-list">{profile.locations.map(({ id, name, boss, encounters = [] }) => {
+        const times = new Set(encounters.map((entry) => entry.time))
+        return <li key={id}>
+          <a href={`/reference/locations?id=${id}`}>{name}</a>
+          <span className="inline-flex shrink-0 gap-1">
+            {times.has('day') && <span className="pill">昼</span>}
+            {times.has('night') && <span className="pill">夜</span>}
+            {boss && <span className="pill pill-amber">ボス</span>}
+          </span>
+        </li>
+      })}</ul> : <p>出現場所の登録データはありません。</p>}
       <h3>ドロップアイテム</h3>
       {profile?.drops.length ? <ul className="data-list">{profile.drops.map(({ id, name, rate, rare }) =>
         <li key={`${id}-${rare}`}><a href={`/reference/items?id=${id}`}>{name}</a><span>{rare ? 'レア ' : ''}{rate !== null ? `${rate}%` : ''}</span></li>,

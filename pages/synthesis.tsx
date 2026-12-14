@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, useId } from 'react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, FlaskConical, Search, X } from 'lucide-react'
 import type { InferProps } from 'void'
 import type { Monster, Recipe } from '../src/model'
@@ -13,31 +13,76 @@ function MonsterPicker({ label, index, selected, onChange }: {
   label: string; index: ReturnType<typeof monsterSearchIndex>; selected: Monster | undefined; onChange: (value: number | null) => void
 }) {
   const id = useId()
+  const listId = `${id}-options`
+  const input = useRef<HTMLInputElement>(null)
+  const list = useRef<HTMLDivElement>(null)
   const [query, setQuery] = useState('')
   const [open, setOpen] = useState(false)
-  const choices = open ? searchMonsters(index, query).slice(0, 10) : []
-  return <div className="picker" onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false) }}>
+  const [active, setActive] = useState(0)
+  const value = open ? query : selected?.name ?? ''
+  const choices = useMemo(() => searchMonsters(index, value).slice(0, 10), [index, value])
+  const current = open ? choices[active] : undefined
+
+  // Keep DOM focus on the input and scroll only the popup, not the page.
+  useEffect(() => {
+    const popup = list.current
+    const option = popup?.children[active]
+    if (!popup || !(option instanceof HTMLElement)) return
+    const bottom = option.offsetTop + option.offsetHeight
+    if (option.offsetTop < popup.scrollTop) popup.scrollTop = option.offsetTop
+    else if (bottom > popup.scrollTop + popup.clientHeight) popup.scrollTop = bottom - popup.clientHeight
+  }, [active, current])
+
+  function show(text: string, position = 0) {
+    setQuery(text)
+    setActive(position)
+    setOpen(true)
+  }
+  function choose(monster: Monster) {
+    onChange(monster.id)
+    setOpen(false)
+  }
+
+  return <div className="picker">
     <label className="field-label" htmlFor={id}>{label}</label>
     <div className="search-field">
       <Search size={19} />
-      <input id={id} autoComplete="off" placeholder="名前・図鑑番号で検索" maxLength={80}
-        value={open ? query : selected?.name ?? ''} onFocus={() => { setQuery(selected?.name ?? ''); setOpen(true) }}
-        onChange={(e) => { setQuery(e.target.value); setOpen(true) }}
+      <input id={id} ref={input} autoComplete="off" placeholder="名前・図鑑番号で検索" maxLength={80}
+        role="combobox" aria-autocomplete="list" aria-expanded={open}
+        aria-controls={open ? listId : undefined}
+        aria-activedescendant={current ? `${listId}-${current.id}` : undefined}
+        value={value} onFocus={() => show(value)} onBlur={() => setOpen(false)}
+        onClick={() => { if (!open) show(value) }}
+        onChange={(e) => show(e.target.value)}
         onKeyDown={(e) => {
-          if (e.key === 'Escape') setOpen(false)
-          if (e.key === 'Enter' && !e.nativeEvent.isComposing && open && choices[0]) { e.preventDefault(); onChange(choices[0].id); setOpen(false); e.currentTarget.blur() }
+          // WebKit may clear isComposing before the IME confirmation keydown.
+          if (e.nativeEvent.isComposing || e.nativeEvent.keyCode === 229) return
+          if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+            e.preventDefault()
+            const count = choices.length
+            const step = e.key === 'ArrowDown' ? 1 : -1
+            if (!open) show(value, step === 1 || !count ? 0 : count - 1)
+            else if (count) setActive((n) => (n + step + count) % count)
+          } else if (e.key === 'Escape' && open) {
+            e.preventDefault()
+            setOpen(false)
+          } else if (e.key === 'Enter' && current) {
+            e.preventDefault()
+            choose(current)
+          }
         }} />
       {selected && <button type="button" className="icon-button" aria-label={`${label}をクリア`}
-        onClick={() => { onChange(null); setQuery(''); setOpen(false) }}><X size={17} /></button>}
+        onClick={() => { onChange(null); input.current?.focus(); show('') }}><X size={17} /></button>}
     </div>
-    {open && <div className="picker-results">
+    {open && <div className="picker-results" ref={list} id={listId} role="listbox" aria-label={label}>
       {choices.length ? choices.map((monster) =>
-        <button type="button" key={monster.id} onMouseDown={(event) => event.preventDefault()}
-          onClick={() => { onChange(monster.id); setOpen(false) }}>
+        <button type="button" key={monster.id} id={`${listId}-${monster.id}`} role="option" tabIndex={-1}
+          aria-selected={current?.id === monster.id} onMouseDown={(event) => event.preventDefault()}
+          onClick={() => choose(monster)}>
           <span className="picker-choice"><MonsterIcon monster={monster} size={26} /><span>{monster.name}</span></span>
           <small>No. {numberLabel(monster.number!)}</small>
         </button>,
-      ) : <div className="picker-empty">一致するモンスターが見つかりません。</div>}
+      ) : <div className="picker-empty" role="option" aria-disabled="true">一致するモンスターが見つかりません。</div>}
     </div>}
   </div>
 }

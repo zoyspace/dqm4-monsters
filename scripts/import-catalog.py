@@ -1,4 +1,4 @@
-"""Convert a pinned MetalKid CSV snapshot to a reproducible D1 migration."""
+"""Convert a pinned MetalKid CSV snapshot to reproducible SQLite migrations."""
 import csv
 import itertools
 import json
@@ -72,6 +72,8 @@ talents = lookup("Talent")
 skills = lookup("Skill")
 damage = lookup("DamageType")
 locations = lookup("Location")
+times = lookup("TimeOfDay")
+environments = lookup("Environment")
 items = lookup("Item")
 types = lookup("ItemType")
 monster_traits = group("MonsterTrait", "MonsterId")
@@ -96,6 +98,35 @@ def member_ids(grouped, key):
                    if monsters[int(r["MonsterId"])]["Number"]})
 
 
+def encounter(row):
+    time = times[int(row["TimeOfDayId"])]["Identifier"]
+    if time not in ("day", "night"):
+        raise ValueError(f"Unknown encounter time: {time}")
+    return {
+        "id": int(row["MonsterLocationId"]),
+        "time": time,
+        "environment": environments[int(row["EnvironmentId"])]["Identifier"],
+        "boss": row["IsMiniBoss"] == "True",
+        "main": row["IsMainMonster"] == "True",
+        "x": float(row["LocationX"]), "y": float(row["LocationY"]),
+        "chance": float(row["Chance"]), "slot": int(row["Slot"]),
+    }
+
+
+def location_rows(monster_id, *, with_encounters):
+    by_location = defaultdict(list)
+    for row in monster_locations.get(monster_id, []):
+        by_location[int(row["LocationId"])].append(row)
+    for location, rows in sorted(by_location.items()):
+        entry = {"id": location, "name": name(locations[location]),
+                 "boss": any(row["IsMiniBoss"] == "True" for row in rows)}
+        # Keep the original catalog migration byte-identical. The later migration
+        # adds all observations without merging different times or map positions.
+        if with_encounters:
+            entry["encounters"] = [encounter(row) for row in sorted(rows, key=lambda r: int(r["MonsterLocationId"]))]
+        yield entry
+
+
 def monster_rows():
     for id_, row in sorted(monsters.items()):
         family = int(row["FamilyId"])
@@ -110,10 +141,7 @@ def monster_rows():
                 "talents": [{"id": int(t["TalentId"]), "name": name(talents[int(t["TalentId"])]),
                              "primary": t["IsPrimary"] == "True"} for t in monster_talents[id_]
                             if int(t["TalentId"]) in talents],
-                "locations": [{"id": location, "name": name(locations[location]),
-                               "boss": any(r["IsMiniBoss"] == "True" and int(r["LocationId"]) == location
-                                           for r in monster_locations[id_])}
-                              for location in sorted({int(r["LocationId"]) for r in monster_locations[id_]})],
+                "locations": list(location_rows(id_, with_encounters=False)),
                 "drops": [{"id": int(r["ItemId"]), "name": name(items[int(r["ItemId"])]),
                            "rate": float(r["Rate"]) if r["Rate"] else None, "rare": r["IsRare"] == "True"}
                           for r in monster_drops[id_]],
@@ -181,3 +209,21 @@ migration.write_text(
     encoding="utf-8",
 )
 print(migration)
+
+# Update only the location field so existing profile corrections survive.
+encounter_migration = migration.with_name("20261214000000_encounters.sql")
+updates = []
+for monster_id in sorted(monster_locations):
+    if not monsters[monster_id]["Number"]:
+        raise ValueError(f"Encounter refers to a non-catalog monster: {monster_id}")
+    places = list(location_rows(monster_id, with_encounters=True))
+    updates.append(
+        f"UPDATE monsters SET profile = json_set(profile, '$.locations', json({quote(places)})) "
+        f"WHERE id = {monster_id};\n"
+    )
+encounter_migration.write_text(
+    f"-- MetalKid/Databases {REVISION} (MIT; see public/MetalKid-LICENSE.txt)\n" +
+    "--> statement-breakpoint\n".join(updates),
+    encoding="utf-8",
+)
+print(encounter_migration)

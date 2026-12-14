@@ -224,6 +224,7 @@ a.ingredient:hover { background: #ece2f7; }
 .picker-choice > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .picker-choice .monster-icon-frame { border-radius: 6px; }
 .picker-results button:hover, .picker-results button:focus { background: #f4ecfa; }
+.picker-results button[aria-selected=true] { background: #eee5f7; box-shadow: inset 3px 0 var(--accent); }
 .picker-results small, .picker-empty { color: var(--muted); font-size: 12px; }
 .picker-empty { padding: 12px; }
 .icon-button { display: grid; place-items: center; border-radius: 6px; padding: 4px; }

@@ -12,7 +12,9 @@
     "preview": "vite preview --host 0.0.0.0 --port 3000 --strictPort",
     "precheck": "node scripts/build-data.mjs",
     "predev": "node scripts/build-data.mjs",
-    "prebuild": "void db migrate && node scripts/build-data.mjs"
+    "prebuild": "void db migrate && node scripts/build-data.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@void/react": "1.14.0",
@@ -24,6 +26,7 @@
     "tailwind-merge": "^3.5.0"
   },
   "devDependencies": {
+    "@playwright/test": "1.66.0",
     "@tailwindcss/vite": "^4.2.0",
     "@types/node": "^24.0.0",
     "@types/react": "^19.2.0",

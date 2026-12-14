@@ -16,6 +16,17 @@ npm run dev
 
 書き込み可能な dev registry の設定が必要な環境では、`CLOUDFLARE_DEV_REGISTRY_PATH` にプロジェクト内の `.void/dev-registry` などを指定できます。
 
+## 回帰テスト
+
+```sh
+npm test
+npx playwright install chromium --only-shell
+npm run build
+npm run test:e2e
+```
+
+`npm test` は同梱の実データを使って配合ルールを検査します。ブラウザーテストは本番にアクセスせず、ビルド済みの静的サイトで図鑑・配合検索・スライムの操作を確認します。既存の Chromium を使う場合は `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` に実行ファイルを指定できます。
+
 ## Cloudflare Workers へデプロイ
 
 `config/cloudflare/wrangler.jsonc` は、ビルドで生成した `dist/client` を Workers Static Assets として配信します。拡張子のない図鑑URLを維持し、存在しないページには `404.html` を返します。D1・KV・R2 の作成は不要です。
@@ -51,4 +62,4 @@ Cloudflare の Workers & Pages で対象の Worker を開き、Settings → Buil
 
 初期データは [MetalKid/Databases](https://github.com/MetalKid/Databases/tree/af467cec1a378f7fc77cd2914d6e4c83cbcd7a6d/DragonQuestMonsters4) の CSV から生成した SQL マイグレーションで登録します。図鑑番号付き580体・配合850件を収録しています。系統やランクを指定した配合条件のため、図鑑番号のない条件行もデータベースに保持しています。
 
-`python scripts/import-catalog.py /path/to/csv-directory` で固定リビジョンのデータマイグレーションを再生成できます。未取得 CSV は指定先にダウンロードします。適用済みのデータを更新するときは、新しいマイグレーションを追加してください。元データのライセンスは `public/MetalKid-LICENSE.txt` を参照してください。
+`python scripts/import-catalog.py /path/to/csv-directory` で固定リビジョンのデータマイグレーションを再生成できます。未取得 CSV は指定先にダウンロードします。出現データは昼・夜を区別し、位置や出現率などの原データも保持します。図鑑の「登録データはありません」は未収録を示し、出現しないという意味ではありません。適用済みのデータを更新するときは、新しいマイグレーションを追加してください。元データのライセンスは `public/MetalKid-LICENSE.txt` を参照してください。
