@@ -57,6 +57,7 @@ export function ScrollSlime() {
         room = direction < 0 ? start - left : right - start
       }
       position = start + direction * room * (.45 + Math.random() * .5)
+      element.classList.toggle('is-facing-right', direction > 0)
       direction *= -1
       element.style.setProperty('--slime-from-x', `${start}px`)
       element.style.setProperty('--slime-x', `${position}px`)
@@ -106,5 +107,7 @@ export function ScrollSlime() {
     }
   }, [])
 
-  return <button ref={sprite} className="scroll-slime" type="button" aria-label="スライムを消す" />
+  return <button ref={sprite} className="scroll-slime" type="button" aria-label="スライムを消す">
+    <span className="scroll-slime-face" aria-hidden="true" />
+  </button>
 }

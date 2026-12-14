@@ -325,8 +325,8 @@ a.ingredient:hover { background: #ece2f7; }
 .scroll-slime {
   --slime-size: 48px;
   --slime-frame-count: 16;
-  --slime-hop-duration: 650ms;
-  --slime-hop-count: 2;
+  --slime-hop-duration: 750ms;
+  --slime-hop-count: 3;
   --slime-x: 0px;
   position: fixed;
   left: 0;
@@ -342,7 +342,9 @@ a.ingredient:hover { background: #ece2f7; }
   visibility: hidden;
   transform: translateX(var(--slime-x));
 }
-.scroll-slime::before {
+.scroll-slime-face { display: block; width: 100%; height: 100%; overflow: hidden; }
+.scroll-slime.is-facing-right .scroll-slime-face { transform: scaleX(-1); }
+.scroll-slime-face::before {
   content: "";
   display: block;
   width: calc(var(--slime-size) * var(--slime-frame-count));
@@ -353,7 +355,7 @@ a.ingredient:hover { background: #ece2f7; }
 .scroll-slime.is-hopping {
   animation: scroll-slime-cross calc(var(--slime-hop-duration) * var(--slime-hop-count)) linear;
 }
-.scroll-slime.is-hopping::before {
+.scroll-slime.is-hopping .scroll-slime-face::before {
   animation: scroll-slime-frames var(--slime-hop-duration) steps(var(--slime-frame-count), end) var(--slime-hop-count);
 }
 
