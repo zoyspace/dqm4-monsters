@@ -1,0 +1,304 @@
+{
+  "id": "51ceab1b-72af-4e94-beb7-f30e5b73984c",
+  "prevId": "ccdb0d04-3d49-4387-860b-248ca5840987",
+  "version": "6",
+  "dialect": "sqlite",
+  "tables": {
+    "reference_entries": {
+      "name": "reference_entries",
+      "columns": {
+        "kind": {
+          "name": "kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "data": {
+          "name": "data",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {
+        "reference_entries_kind_id_pk": {
+          "columns": [
+            "kind",
+            "id"
+          ],
+          "name": "reference_entries_kind_id_pk"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "monsters": {
+      "name": "monsters",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "number": {
+          "name": "number",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "english": {
+          "name": "english",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "family": {
+          "name": "family",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "rank": {
+          "name": "rank",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "slug": {
+          "name": "slug",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "profile": {
+          "name": "profile",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "monster_number": {
+          "name": "monster_number",
+          "columns": [
+            "number"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "recipes": {
+      "name": "recipes",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "result": {
+          "name": "result",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "parent1": {
+          "name": "parent1",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "parent2": {
+          "name": "parent2",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "grand1a": {
+          "name": "grand1a",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "grand1b": {
+          "name": "grand1b",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "grand2a": {
+          "name": "grand2a",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "grand2b": {
+          "name": "grand2b",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "minimum": {
+          "name": "minimum",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "recipe_result": {
+          "name": "recipe_result",
+          "columns": [
+            "result"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "recipes_result_monsters_id_fk": {
+          "name": "recipes_result_monsters_id_fk",
+          "tableFrom": "recipes",
+          "columnsFrom": [
+            "result"
+          ],
+          "tableTo": "monsters",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "recipes_parent1_monsters_id_fk": {
+          "name": "recipes_parent1_monsters_id_fk",
+          "tableFrom": "recipes",
+          "columnsFrom": [
+            "parent1"
+          ],
+          "tableTo": "monsters",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "recipes_parent2_monsters_id_fk": {
+          "name": "recipes_parent2_monsters_id_fk",
+          "tableFrom": "recipes",
+          "columnsFrom": [
+            "parent2"
+          ],
+          "tableTo": "monsters",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "recipes_grand1a_monsters_id_fk": {
+          "name": "recipes_grand1a_monsters_id_fk",
+          "tableFrom": "recipes",
+          "columnsFrom": [
+            "grand1a"
+          ],
+          "tableTo": "monsters",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "recipes_grand1b_monsters_id_fk": {
+          "name": "recipes_grand1b_monsters_id_fk",
+          "tableFrom": "recipes",
+          "columnsFrom": [
+            "grand1b"
+          ],
+          "tableTo": "monsters",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "recipes_grand2a_monsters_id_fk": {
+          "name": "recipes_grand2a_monsters_id_fk",
+          "tableFrom": "recipes",
+          "columnsFrom": [
+            "grand2a"
+          ],
+          "tableTo": "monsters",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "recipes_grand2b_monsters_id_fk": {
+          "name": "recipes_grand2b_monsters_id_fk",
+          "tableFrom": "recipes",
+          "columnsFrom": [
+            "grand2b"
+          ],
+          "tableTo": "monsters",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    }
+  },
+  "views": {},
+  "enums": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  },
+  "internal": {
+    "indexes": {}
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "6",
+      "when": 1796814741089,
+      "tag": "20261209111221_complex_richard_fisk",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1796814803856,
+      "tag": "20261210000000_catalog",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1796947200000,
+      "tag": "20261211000000_reference_effects",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1797033600000,
+      "tag": "20261212000000_talent_traits",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1797037200000,
+      "tag": "20261212010000_talent_sources",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1797040800000,
+      "tag": "20261212020000_item_descriptions",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1797044400000,
+      "tag": "20261212030000_collaboration_stat_caps",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1797048000000,
+      "tag": "20261212040000_monster_trait_effects",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1797051600000,
+      "tag": "20261212050000_data_quality",
+      "breakpoints": true
+    }
+  ]
+}
