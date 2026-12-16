@@ -196,6 +196,7 @@ h1, h2, h3 { font-weight: 760; line-height: 1.35; }
 .monster-effect-list li > p { font-size: 12px; }
 .monster-effect-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
 .monster-effect-heading > span { color: var(--muted); font-size: 12px; }
+.monster-trait-name { font-size: 16px; }
 .talent-unlock-meta, .trait-level { flex-shrink: 0; white-space: nowrap; }
 .data-list-number { display: inline-block; min-inline-size: 3ch; text-align: end; font-variant-numeric: tabular-nums; }
 .trait-level .data-list-number { min-inline-size: 2ch; }

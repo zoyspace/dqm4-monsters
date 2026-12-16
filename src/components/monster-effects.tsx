@@ -43,7 +43,7 @@ export function MonsterTraits({ traits, size }: {
   return <ul className="data-list monster-effect-list">
     {entries.map(({ id, name, level, description }) => <li key={id}>
       <div className="monster-effect-heading">
-        <a href={`/reference/traits?id=${id}`}>{name}</a>
+        <a className="monster-trait-name" href={`/reference/traits?id=${id}`}>{name}</a>
         <span className="trait-level">Lv. <span className="data-list-number">{level}</span></span>
       </div>
       <EffectDescription name={name} description={description} />
