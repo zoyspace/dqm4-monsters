@@ -77,9 +77,13 @@ const talentUnlocks = {}
 const unlockTalents = new Map()
 for (const { kind, id, entry } of referenceEntries) {
   if (kind === 'talents') {
+    const seenUnlocks = new Set()
     for (const [unlockKind, unlocks] of [['skills', entry.skills ?? []], ['traits', entry.traits ?? []]]) {
       for (const unlock of unlocks) {
         const key = `${unlockKind}:${unlock.id}`
+        const unlockKey = `${key}:${unlock.points}`
+        if (seenUnlocks.has(unlockKey)) continue
+        seenUnlocks.add(unlockKey)
         if (!unlockTalents.has(key)) unlockTalents.set(key, [])
         unlockTalents.get(key).push({ id, name: entry.name, points: unlock.points })
       }
