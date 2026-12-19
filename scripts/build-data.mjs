@@ -1,7 +1,8 @@
 import { createHash } from 'node:crypto'
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { DatabaseSync } from 'node:sqlite'
-import { dictionaryLabels, numberLabel, orderedTalentUnlocks, statCapValue, statNames, usesMonster } from '../src/model.ts'
+import { dictionaryLabels, numberLabel, orderedTalentUnlocks, sourceUrl, statCapValue, statNames, usesMonster } from '../src/model.ts'
+import { localizedPath, statName, referenceGroup } from '../src/locale.ts'
 import { resolveSiteOrigin } from './site-origin.ts'
 
 const siteOrigin = resolveSiteOrigin()
@@ -11,6 +12,10 @@ const migrations = readdirSync('db/migrations').filter((file) => file.endsWith('
 const revision = createHash('sha256')
 revision.update(readFileSync(new URL(import.meta.url)))
 revision.update(readFileSync('src/model.ts'))
+revision.update(readFileSync('src/locale.ts'))
+const englishSource = readFileSync('db/english-reference.json', 'utf8')
+revision.update(englishSource)
+const english = JSON.parse(englishSource)
 for (const file of migrations) {
   const sql = readFileSync(`db/migrations/${file}`, 'utf8')
   db.exec(sql)
@@ -57,6 +62,7 @@ for (const monster of monsters) {
   }
 }
 for (const { kind, id, entry } of referenceEntries) {
+  if (!english[kind]?.[id]?.name) validationErrors.push(`missing English name for ${kind}:${id}`)
   if (entry.id !== id || !entry.name) validationErrors.push(`invalid reference entry ${kind}:${id}`)
   if (kind === 'talents') {
     for (const [unlockKind, unlocks] of [['skills', entry.skills ?? []], ['traits', entry.traits ?? []]]) {
@@ -73,6 +79,8 @@ const missingDescriptions = referenceEntries.filter(({ kind, entry }) =>
 )
 if (missingDescriptions.length) console.warn(`Data review: ${missingDescriptions.length} skill/trait descriptions are not registered.`)
 const effects = { skills: {}, traits: {} }
+const enName = (kind, id, fallback) => english[kind]?.[id]?.name ?? fallback
+const enUnlocks = (kind, entries) => entries?.map((entry) => ({ ...entry, name: enName(kind, entry.id, entry.name) }))
 const talentUnlocks = {}
 const unlockTalents = new Map()
 for (const { kind, id, entry } of referenceEntries) {
@@ -95,12 +103,28 @@ for (const { kind, id, entry } of referenceEntries) {
   if (kind === 'talents') talentUnlocks[id] = orderedTalentUnlocks(entry)
   const monsters = kind === 'skills' ? [] : (entry.monsters ?? []).flatMap((id) => {
     const monster = lookup.get(id)
-    return monster?.number == null ? [] : [{ id, number: monster.number, name: monster.name }]
+    return monster?.number == null ? [] : [{ id, number: monster.number, name: monster.name, english: monster.english }]
   })
   const talents = kind === 'skills' || kind === 'traits'
     ? (unlockTalents.get(`${kind}:${id}`) ?? []).sort((a, b) => a.points - b.points || a.name.localeCompare(b.name, 'ja'))
     : undefined
   write(`reference/${kind}/${id}`, { entry, monsters, ...(talents ? { talents } : {}) })
+  const enEntry = {
+    ...entry,
+    name: enName(kind, id, entry.name),
+    description: english[kind]?.[id]?.description,
+    descriptionName: undefined,
+    descriptionSource: english[kind]?.[id]?.description ? `${sourceUrl}/data/csv/raw` : undefined,
+    descriptionSourceName: 'MetalKid/Databases (English data)',
+    group: referenceGroup(kind, entry.group, 'en'),
+    mp: entry.mp === '変動' ? 'Variable' : entry.mp === '全消費' ? 'All MP' : entry.mp,
+    bonuses: entry.bonuses?.map(({ name, value }) => ({
+      name: statName(statNames.indexOf(name), 'en') ?? name, value,
+    })),
+    skills: enUnlocks('skills', entry.skills),
+    traits: enUnlocks('traits', entry.traits),
+  }
+  write(`reference/en/${kind}/${id}`, { entry: enEntry, monsters, ...(talents ? { talents: enUnlocks('talents', talents) } : {}) })
 }
 
 const recipes = db.prepare('SELECT * FROM recipes ORDER BY id').all()
@@ -143,16 +167,21 @@ const statRatingCutoffs = statNames.map((_, index) => {
 })
 
 mkdirSync('.void', { recursive: true })
-writeFileSync('.void/dqm-data.json', JSON.stringify({ version, available, statRatingCutoffs, effects, talentUnlocks }))
+writeFileSync('.void/dqm-data.json', JSON.stringify({ version, available, statRatingCutoffs, effects, talentUnlocks, english }))
 const paths = [
   '/', '/monsters', '/synthesis', '/reference', '/sources',
   ...Object.keys(dictionaryLabels).map((kind) => `/reference/${kind}`),
   ...[...numbers].sort((a, b) => a - b).map((number) => `/monsters/${numberLabel(number)}`),
 ]
-const urls = paths.map((path) => `  <url><loc>${new URL(path, siteOrigin).href}</loc></url>`)
+const urls = paths.flatMap((path) => {
+  const ja = new URL(path, siteOrigin).href
+  const en = new URL(localizedPath(path, 'en'), siteOrigin).href
+  const alternates = `<xhtml:link rel="alternate" hreflang="ja" href="${ja}"/><xhtml:link rel="alternate" hreflang="en" href="${en}"/><xhtml:link rel="alternate" hreflang="x-default" href="${ja}"/>`
+  return [ja, en].map((url) => `  <url><loc>${url}</loc>${alternates}</url>`)
+})
 writeFileSync('public/sitemap.xml', [
   '<?xml version="1.0" encoding="UTF-8"?>',
-  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">',
   ...urls,
   '</urlset>',
   '',

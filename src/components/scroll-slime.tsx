@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { useLocale } from '../use-locale'
 
 const dismissalKey = 'dqm:scroll-slime-dismissed'
 let initialized = false
@@ -13,6 +14,7 @@ function readDismissal() {
 }
 
 export function ScrollSlime() {
+  const { t } = useLocale()
   const sprite = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
@@ -107,7 +109,7 @@ export function ScrollSlime() {
     }
   }, [])
 
-  return <button ref={sprite} className="scroll-slime" type="button" aria-label="スライムを消す">
+  return <button ref={sprite} className="scroll-slime" type="button" aria-label={t('スライムを消す', 'Dismiss slime')}>
     <span className="scroll-slime-face" aria-hidden="true" />
   </button>
 }

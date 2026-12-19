@@ -1,5 +1,6 @@
+import { localeForPath } from '../src/locale'
 import { defineHandler, defineHead } from 'void'
-import { gameTitle, pageSeo } from '../src/seo'
+import { gameTitle, pageSeoFor } from '../src/seo'
 import { staticData } from '../server/static-data'
 import { catalog } from '../server/catalog'
 
@@ -17,7 +18,8 @@ export const loader = defineHandler(async (c) => ({
   },
 }))
 
-export const head = defineHead(() => pageSeo(
-  '/synthesis', '配合検索・レシピ一覧',
+export const head = defineHead((c) => pageSeoFor(
+  '/synthesis', localeForPath(c.req.path), '配合検索・レシピ一覧',
   `${gameTitle}の配合レシピを、作りたいモンスターや手持ちの素材から検索。通常配合と4体配合を絞り込めます。`,
+  'Synthesis recipes', 'Search synthesis recipes in {game} by target monster or the monsters you own.',
 ))

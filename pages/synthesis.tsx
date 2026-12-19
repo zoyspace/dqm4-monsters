@@ -1,3 +1,5 @@
+import { monsterName } from '../src/locale'
+import { replacePageUrl, useLocale } from '../src/use-locale'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, FlaskConical, Search, X } from 'lucide-react'
 import type { InferProps } from 'void'
@@ -12,6 +14,7 @@ import type { loader } from './synthesis.server'
 function MonsterPicker({ label, index, selected, onChange }: {
   label: string; index: ReturnType<typeof monsterSearchIndex>; selected: Monster | undefined; onChange: (value: number | null) => void
 }) {
+  const { t, locale } = useLocale()
   const id = useId()
   const listId = `${id}-options`
   const input = useRef<HTMLInputElement>(null)
@@ -19,7 +22,7 @@ function MonsterPicker({ label, index, selected, onChange }: {
   const [query, setQuery] = useState('')
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(0)
-  const value = open ? query : selected?.name ?? ''
+  const value = open ? query : selected ? monsterName(selected, locale) : ''
   const choices = useMemo(() => searchMonsters(index, value).slice(0, 10), [index, value])
   const current = open ? choices[active] : undefined
 
@@ -47,7 +50,7 @@ function MonsterPicker({ label, index, selected, onChange }: {
     <label className="field-label" htmlFor={id}>{label}</label>
     <div className="search-field">
       <Search size={19} />
-      <input id={id} ref={input} autoComplete="off" placeholder="名前・図鑑番号で検索" maxLength={80}
+      <input id={id} ref={input} autoComplete="off" placeholder={t('名前・図鑑番号で検索', 'Search by name or number')} maxLength={80}
         role="combobox" aria-autocomplete="list" aria-expanded={open}
         aria-controls={open ? listId : undefined}
         aria-activedescendant={current ? `${listId}-${current.id}` : undefined}
@@ -71,7 +74,7 @@ function MonsterPicker({ label, index, selected, onChange }: {
             choose(current)
           }
         }} />
-      {selected && <button type="button" className="icon-button" aria-label={`${label}をクリア`}
+      {selected && <button type="button" className="icon-button" aria-label={t(`${label}をクリア`, `Clear ${label.toLowerCase()}`)}
         onClick={() => { onChange(null); input.current?.focus(); show('') }}><X size={17} /></button>}
     </div>
     {open && <div className="picker-results" ref={list} id={listId} role="listbox" aria-label={label}>
@@ -79,15 +82,16 @@ function MonsterPicker({ label, index, selected, onChange }: {
         <button type="button" key={monster.id} id={`${listId}-${monster.id}`} role="option" tabIndex={-1}
           aria-selected={current?.id === monster.id} onMouseDown={(event) => event.preventDefault()}
           onClick={() => choose(monster)}>
-          <span className="picker-choice"><MonsterIcon monster={monster} size={26} /><span>{monster.name}</span></span>
+          <span className="picker-choice"><MonsterIcon monster={monster} size={26} /><span>{monsterName(monster, locale)}</span></span>
           <small>No. {numberLabel(monster.number!)}</small>
         </button>,
-      ) : <div className="picker-empty" role="option" aria-disabled="true">一致するモンスターが見つかりません。</div>}
+      ) : <div className="picker-empty" role="option" aria-disabled="true">{t('一致するモンスターが見つかりません。', 'No matching monsters found.')}</div>}
     </div>}
   </div>
 }
 
 export default function Synthesis({ monsters, version, available, initial }: InferProps<typeof loader>) {
+  const { t, locale, href } = useLocale()
   const [state, setState] = useState(initial)
   const [limit, setLimit] = useState(15)
   const index = useMemo(() => monsterSearchIndex(monsters), [monsters])
@@ -112,7 +116,7 @@ export default function Synthesis({ monsters, version, available, initial }: Inf
       if (next.second) params.set('second', String(next.second))
     } else if (next.target) params.set('target', String(next.target))
     if (next.kind !== 'all') params.set('kind', next.kind)
-    history.replaceState(history.state, '', params.size ? '?' + params.toString() : '/synthesis')
+    replacePageUrl(href('/synthesis') + (params.size ? '?' + params.toString() : ''))
     setLimit(15)
     setState(next)
   }
@@ -132,46 +136,46 @@ export default function Synthesis({ monsters, version, available, initial }: Inf
   }).sort((a, b) => Number(isFour(a)) - Number(isFour(b)))
   const emptyMessage = state.mode === 'target' && target
     ? state.kind === 'all'
-      ? `「${target.name}」の配合レシピは参照元データに登録されていません。`
-      : `「${target.name}」に、選択中の配合種類の候補はありません。「すべて」に切り替えて確認してください。`
+      ? t(`「${target.name}」の配合レシピは参照元データに登録されていません。`, `No synthesis recipe for ${monsterName(target, locale)} is recorded in the source data.`)
+      : t(`「${target.name}」に、選択中の配合種類の候補はありません。「すべて」に切り替えて確認してください。`, `No recipes of this type were found for ${monsterName(target, locale)}. Try All.`)
     : second
-      ? '選択した2体を使う配合候補はありません。モンスターや配合種類を変えてください。'
-      : '選択したモンスターを使う配合候補はありません。配合種類を「すべて」にして確認してください。'
+      ? t('選択した2体を使う配合候補はありません。モンスターや配合種類を変えてください。', 'No recipe uses both selected monsters. Try different monsters or a different recipe type.')
+      : t('選択したモンスターを使う配合候補はありません。配合種類を「すべて」にして確認してください。', 'No recipes use this monster with the selected filters. Try All recipe types.')
 
   return <>
-    <a className="back-link" href="/"><ArrowLeft size={16} /> ホーム</a>
+    <a className="back-link" href={href('/')}><ArrowLeft size={16} /> {t('ホーム', 'Home')}</a>
     <div className="page-title"><span className="tool-icon amber"><FlaskConical size={27} /></span><div>
-      <h1>配合検索</h1><p>モンスターの作り方や、手持ちを使った配合を調べる</p>
+      <h1>{t('配合検索', 'Synthesis search')}</h1><p>{t('モンスターの作り方や、手持ちを使った配合を調べる', 'Find how to synthesise a monster or what you can make with monsters you have')}</p>
     </div></div>
-    <section className="panel synthesis-panel" aria-label="配合の条件">
-      <div className="segmented" aria-label="検索方法">
-        <button aria-pressed={state.mode === 'target'} onClick={() => update({ mode: 'target' })}>作りたいモンスターから</button>
-        <button aria-pressed={state.mode === 'stock'} onClick={() => update({ mode: 'stock' })}>手持ちから</button>
+    <section className="panel synthesis-panel" aria-label={t('配合の条件', 'Synthesis filters')}>
+      <div className="segmented" aria-label={t('検索方法', 'Search mode')}>
+        <button aria-pressed={state.mode === 'target'} onClick={() => update({ mode: 'target' })}>{t('作りたいモンスターから', 'By target monster')}</button>
+        <button aria-pressed={state.mode === 'stock'} onClick={() => update({ mode: 'stock' })}>{t('手持ちから', 'By monsters you own')}</button>
       </div>
       <div className="synthesis-fields">
         {state.mode === 'target'
-          ? <MonsterPicker key="target" label="作りたいモンスター" index={index} selected={target} onChange={(id) => update({ target: id })} />
+          ? <MonsterPicker key="target" label={t('作りたいモンスター', 'Target monster')} index={index} selected={target} onChange={(id) => update({ target: id })} />
           : <>
-            <MonsterPicker key="first" label="手持ちのモンスター" index={index} selected={first} onChange={(id) => update({ first: id })} />
-            <MonsterPicker key="second" label="配合に使うもう1体（任意）" index={index} selected={second} onChange={(id) => update({ second: id })} />
+            <MonsterPicker key="first" label={t('手持ちのモンスター', 'Monster you own')} index={index} selected={first} onChange={(id) => update({ first: id })} />
+            <MonsterPicker key="second" label={t('配合に使うもう1体（任意）', 'Second monster (optional)')} index={index} selected={second} onChange={(id) => update({ second: id })} />
           </>}
       </div>
-      <div className="kind-filter" aria-label="配合の種類">
-        {([['all', 'すべて'], ['normal', '通常配合'], ['four', '4体配合']] as const).map(([kind, label]) =>
+      <div className="kind-filter" aria-label={t('配合の種類', 'Recipe type')}>
+        {([['all', t('すべて', 'All')], ['normal', t('通常配合', 'Standard')], ['four', t('4体配合', 'Four-monster')]] as const).map(([kind, label]) =>
           <button key={kind} aria-pressed={state.kind === kind} onClick={() => update({ kind })}>{label}</button>,
         )}
       </div>
     </section>
-    <div className="section-heading detail-block" aria-live="polite"><h2>配合候補</h2>{selection && (!url || result?.data) && <span>{found.length} 件</span>}</div>
-    {!selection ? <div className="empty panel">検索するモンスターを選択してください。</div>
-      : url && !result ? <div className="empty panel" role="status">配合候補を読み込み中…</div>
+    <div className="section-heading detail-block" aria-live="polite"><h2>{t('配合候補', 'Synthesis recipes')}</h2>{selection && (!url || result?.data) && <span>{t(`${found.length} 件`, `${found.length} results`)}</span>}</div>
+    {!selection ? <div className="empty panel">{t('検索するモンスターを選択してください。', 'Choose a monster to search for recipes.')}</div>
+      : url && !result ? <div className="empty panel" role="status">{t('配合候補を読み込み中…', 'Loading recipes…')}</div>
       : result?.error ? <div className="empty panel" role="status">
-        <p>配合候補を読み込めませんでした。</p>
-        <Button variant="secondary" onClick={retry}>再試行</Button>
+        <p>{t('配合候補を読み込めませんでした。', 'Could not load recipes.')}</p>
+        <Button variant="secondary" onClick={retry}>{t('再試行', 'Try again')}</Button>
       </div>
       : !found.length ? <div className="empty panel"><strong>{emptyMessage}</strong></div>
       : <><div className="recipe-grid">
         {found.slice(0, limit).map((recipe) => <RecipeCard key={recipe.id} recipe={recipe} lookup={lookup} />)}
-      </div>{found.length > limit && <div className="pagination"><Button variant="secondary" onClick={() => setLimit(limit + 15)}>さらに表示</Button></div>}</>}
+      </div>{found.length > limit && <div className="pagination"><Button variant="secondary" onClick={() => setLimit(limit + 15)}>{t('さらに表示', 'Show more')}</Button></div>}</>}
   </>
 }

@@ -1,7 +1,9 @@
+import { familyLabel, localizedPath, monsterName, numberLocale, type Locale } from '../locale'
+import { useLocale } from '../use-locale'
 import { ArrowUpRight, Swords } from 'lucide-react'
 import type { Monster } from '../model'
 import { StatStars } from './stat-stars'
-import { families, numberLabel } from '../model'
+import { numberLabel } from '../model'
 
 const familyArtwork = ['slime', 'dragon', 'nature', 'beast', 'material', 'demon', 'zombie', 'unknown']
 
@@ -13,7 +15,8 @@ export function FamilyIcon({ family, className = '' }: { family: number; classNa
 }
 
 export function MonsterFamily({ family }: { family: number }) {
-  return <span className="monster-family"><FamilyIcon family={family} />{families[family - 1]}系</span>
+  const { locale } = useLocale()
+  return <span className="monster-family"><FamilyIcon family={family} />{familyLabel(family, locale)}</span>
 }
 
 export function MonsterIcon({ monster, size = 48, eager = false }: { monster: Monster; size?: number; eager?: boolean }) {
@@ -30,8 +33,8 @@ export function MonsterBadge({ monster, size = 26 }: { monster: Monster; size?: 
     : <MonsterIcon monster={monster} size={size} />
 }
 
-export const monsterHref = (monster: Monster, from = '') =>
-  `/monsters/${numberLabel(monster.number!)}${from ? `?from=${encodeURIComponent(from)}` : ''}`
+export const monsterHref = (monster: Monster, from = '', locale: Locale = 'ja') =>
+  localizedPath(`/monsters/${numberLabel(monster.number!)}${from ? `?from=${encodeURIComponent(from)}` : ''}`, locale)
 
 export function MonsterCard({ monster, from, eager, stat }: {
   monster: Monster
@@ -39,21 +42,22 @@ export function MonsterCard({ monster, from, eager, stat }: {
   eager?: boolean
   stat?: { name: string; value: number | null; rating: number | null }
 }) {
-  return <a className="monster-card panel" href={monsterHref(monster, from)}>
+  const { t, locale } = useLocale()
+  return <a className="monster-card panel" href={monsterHref(monster, from, locale)}>
     <div className="monster-card-top">
       <MonsterIcon monster={monster} size={52} eager={eager} />
       <ArrowUpRight className="monster-arrow" size={17} />
     </div>
     <div className="monster-no">NO. {numberLabel(monster.number!)}</div>
-    <h3>{monster.name}</h3>
+    <h3>{monsterName(monster, locale)}</h3>
     <div className="monster-meta">
       <MonsterFamily family={monster.family} />
-      <span className={`rank rank-${monster.rank}`} aria-label={`ランク ${monster.rank}`}>{monster.rank}</span>
+      <span className={`rank rank-${monster.rank}`} aria-label={t(`ランク ${monster.rank}`, `Rank ${monster.rank}`)}>{monster.rank}</span>
     </div>
     {stat && <dl className="monster-card-stat">
       <dt>{stat.name}</dt>
       <dd>
-        {stat.value?.toLocaleString('ja-JP') ?? '—'}
+        {stat.value?.toLocaleString(numberLocale(locale)) ?? '—'}
         <StatStars rating={stat.rating} />
       </dd>
     </dl>}

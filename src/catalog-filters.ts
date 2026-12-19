@@ -1,3 +1,4 @@
+import { monsterName, type Locale } from './locale'
 import { families, ranks, statNames } from './model'
 import type { Monster } from './model'
 
@@ -51,22 +52,22 @@ export function catalogParams({ q, family, rank, sort, page }: ReturnType<typeof
   return params
 }
 
-const nameOrder = new Intl.Collator('ja')
+const nameOrder = { ja: new Intl.Collator('ja'), en: new Intl.Collator('en') }
 const byNumber = (a: Monster, b: Monster) => (a.number ?? 0) - (b.number ?? 0)
-const byName = (a: Monster, b: Monster) => nameOrder.compare(a.name, b.name)
+const byName = (a: Monster, b: Monster, locale: Locale) => nameOrder[locale].compare(monsterName(a, locale), monsterName(b, locale))
 const byRank = (a: Monster, b: Monster) => ranks.indexOf(a.rank) - ranks.indexOf(b.rank)
 
-const comparators: Record<BasicSort, (a: Monster, b: Monster) => number> = {
+const comparators: Record<BasicSort, (a: Monster, b: Monster, locale: Locale) => number> = {
   'number-asc': byNumber,
   'number-desc': (a, b) => byNumber(b, a),
   'name-asc': byName,
-  'name-desc': (a, b) => byName(b, a),
+  'name-desc': (a, b, locale) => byName(b, a, locale),
   'rank-asc': byRank,
   'rank-desc': (a, b) => byRank(b, a),
   family: (a, b) => a.family - b.family,
 }
 
-export function sortCatalog(monsters: CatalogMonster[], sort: CatalogSort) {
+export function sortCatalog(monsters: CatalogMonster[], sort: CatalogSort, locale: Locale = 'ja') {
   const stat = statSortOption(sort)
   const compare = stat ? (a: CatalogMonster, b: CatalogMonster) => {
     const first = a.statCaps?.[stat.index]
@@ -75,5 +76,5 @@ export function sortCatalog(monsters: CatalogMonster[], sort: CatalogSort) {
     return (first - second) * stat.direction
   } : comparators[sort as BasicSort]
 
-  return [...monsters].sort((a, b) => compare(a, b) || byNumber(a, b))
+  return [...monsters].sort((a, b) => compare(a, b, locale) || byNumber(a, b))
 }

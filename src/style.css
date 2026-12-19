@@ -32,6 +32,7 @@ h1, h2, h3 { font-weight: 760; line-height: 1.35; }
 .site-nav { display: flex; align-items: center; gap: 7px; }
 .site-nav a { display: inline-flex; align-items: center; gap: 7px; color: #e2d8ee; font-size: 13px; font-weight: 670; padding: 10px 13px; border-radius: 8px; white-space: nowrap; }
 .site-nav a:hover { background: #372749; color: white; }
+.site-nav .language-link { border: 1px solid #594169; }
 .site-nav svg { color: #c2a6e7; }
 .main-content { min-height: calc(100svh - 148px); padding: 30px 0 56px; }
 .site-footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
@@ -274,7 +275,7 @@ a.ingredient:hover { background: #ece2f7; }
   .brand-mark { width: 34px; height: 34px; }
   .brand strong { font-size: 14px; }
   .brand small { font-size: 8px; }
-  .site-nav { gap: 4px; }
+  .site-nav { gap: 4px; flex-wrap: wrap; }
   .site-nav a { padding: 6px 9px; font-size: 12px; }
   .main-content { padding-top: 16px; padding-bottom: 34px; }
   .hero { min-height: 350px; border-radius: 15px;  }
