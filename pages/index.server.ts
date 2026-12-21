@@ -7,7 +7,7 @@ import { families, isFour } from '../src/model'
 export const loader = defineHandler(async (c) => {
   const english = localeForPath(c.req.path) === 'en'
   const [monsters, recipes] = await Promise.all([catalog(), allRecipes()])
-  const featured = [1, 383, 94, 360].flatMap((number) => monsters.filter((m) => m.number === number))
+  const featured = [1, 383, 94, 360, 572, 521, 142, 230].flatMap((number) => monsters.filter((m) => m.number === number))
   return {
     featured,
     stats: [
