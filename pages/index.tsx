@@ -49,7 +49,7 @@ export default function Home({ featured, stats }: InferProps<typeof loader>) {
         <h2>{t('注目のモンスター', 'Featured monsters')}</h2>
         <a href={href('/monsters')} className="text-link">{t('図鑑をすべて見る', 'Browse all monsters')} <ArrowRight size={16} /></a>
       </div>
-      <div className="monster-grid">{featured.map((m) => <MonsterCard key={m.id} monster={m} eager />)}</div>
+      <div className="monster-grid">{featured.map((m, index) => <MonsterCard key={m.id} monster={m} eager={index < 4} />)}</div>
     </section>
   </>
 }
